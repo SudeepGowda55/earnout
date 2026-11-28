@@ -1,0 +1,8 @@
+{
+  "name": "earnout-site",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite --port 4520", "build": "vite build", "preview": "vite preview --port 4521" },
+  "dependencies": { "gsap": "3.15.1", "lenis": "1.3.27", "three": "0.187.0", "viem": "2.58.8" },
+  "devDependencies": { "vite": "8.3.8" }
+}
