@@ -24,6 +24,7 @@ export const TESTNET = {
   factory: '0x6697CCe114434e97b1d14074886CB854fdE0754E',
   earnOut: '0xCEd2470aD496C41017EEB425E370b7e0fFCEA719',
   market: '0x67F2b7095D031Eacdb210690cEdE3Bc454D563a8',
+  fromBlock: 158924953n, // block the demo Earn Out was deployed in
 };
 
 export const registryAbi = parseAbi([
@@ -51,7 +52,18 @@ export const earnOutAbi = parseAbi([
   'function vetoThreshold() view returns (uint256)',
   'function receiptCount() view returns (uint256)',
   'function receipts(uint256) view returns (string tag, bytes32 commit, string url, uint128 amount, uint64 postedAt, uint128 vetoes, uint8 state)',
+  'event Bound(address splitter, address token)',
+  'event Pulled(uint256 amount)',
+  'event Shipped(uint256 indexed id, string tag, bytes32 commit, string url, uint256 amount, uint64 closesAt)',
+  'event Vetoed(uint256 indexed id, address indexed holder, uint256 tokens, uint256 total)',
+  'event Released(uint256 indexed id, uint256 amount)',
+  'event Sunk(uint256 indexed id, uint256 amount)',
+  'event VetoWithdrawn(uint256 indexed id, address indexed holder, uint256 tokens)',
+  'event WindDown(uint256 pot)',
+  'event Registered(address indexed holder, uint256 tokens)',
+  'event PaidOut(address indexed holder, uint256 eth, uint256 tokens)',
 ]);
+export const standInAbi = parseAbi(['event Trade(address indexed trader, uint256 creatorFee)']);
 
 export function client(chain = robinhood, rpc) {
   return createPublicClient({ chain, transport: http(rpc ?? chain.rpcUrls.default.http[0], { batch: false, retryCount: 4, retryDelay: 800 }) });
@@ -123,8 +135,17 @@ export async function readEarnOut(address, c = client(robinhoodTestnet)) {
     const r = await f('receipts', [BigInt(i)]);
     return { id: i, tag: r[0], commit: r[1], url: r[2], amount: formatEther(r[3]), postedAt: Number(r[4]), closesAt: Number(r[4]) + Number(window), vetoes: formatEther(r[5]), state: ['open', 'released', 'vetoed'][r[6]] };
   }));
+  // Every escrow event since the demo deploy, plus the stand-in market's fee-paying trades.
+  const fromBlock = address.toLowerCase() === TESTNET.earnOut.toLowerCase() ? TESTNET.fromBlock : 'earliest';
+  const [ev, trades] = await Promise.all([
+    c.getContractEvents({ address, abi: earnOutAbi, fromBlock }),
+    c.getContractEvents({ address: splitter, abi: standInAbi, eventName: 'Trade', fromBlock }).catch(() => []),
+  ]);
+  const events = [...ev, ...trades]
+    .map((e) => ({ event: e.eventName, block: Number(e.blockNumber), tx: e.transactionHash, args: Object.fromEntries(Object.entries(e.args).map(([k, v]) => [k, typeof v === 'bigint' ? v.toString() : v])) }))
+    .sort((a, b) => a.block - b.block);
   return {
-    address, team, splitter, token,
+    address, team, splitter, token, events,
     window: Number(window), silence: Number(silence), vetoBps: Number(vetoBps),
     escrowEth: formatEther(balance), reservedEth: formatEther(reserved), unassignedEth: formatEther(unassigned),
     releasedEth: formatEther(released), waitingInMarketEth: formatEther(accrued - claimed),
