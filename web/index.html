@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earn Out · creator fees paid when the team ships</title>
+<meta name="description" content="Earn Out holds a v4.fun token's creator fees in escrow until the team posts a ship receipt that holders don't veto. Today all 431 v4.fun markets pay a wallet with nothing asked.">
+<link rel="canonical" href="https://earnout.vercel.app/">
+<meta property="og:title" content="Earn Out · creator fees paid when the team ships">
+<meta property="og:description" content="Earn Out holds a v4.fun token's creator fees in escrow until the team posts a ship receipt that holders don't veto. Today all 431 v4.fun markets pay a wallet with nothing asked.">
+<meta property="og:image" content="https://earnout.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:url" content="https://earnout.vercel.app/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://earnout.vercel.app/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Victor+Mono:wght@400;600&family=Work+Sans:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+</head>
+<body>
+<main>
+  <section class="hero" aria-label="Earn Out">
+    <canvas class="world" id="hero-world" aria-label="Simulation: fee grains pour from a v4.fun pool into a glass escrow jar, then go to the team's tray when a ship receipt passes, or back into the jar when holders veto it"></canvas>
+    <div class="ledger-head">
+      <div class="lrow"><h1 data-strike>Creator fees,</h1><div class="amt held"><b id="h-earned">…</b> earned on v4.fun</div></div>
+      <div class="lrow"><h1 data-strike>paid when</h1><div class="amt team"><b id="h-claimed">…</b> already claimed</div></div>
+      <div class="lrow total"><h1 data-strike>the team ships.</h1><div class="amt veto"><b id="h-tied">…</b> tied to shipping</div></div>
+    </div>
+    <p class="readat" id="h-readat">reading every v4.fun market on Robinhood Chain…</p>
+    <div class="hero-row">
+      <p class="hero-copy">Earn Out is the fee receiver you set when you launch on v4.fun. It holds every creator fee until the team posts a ship receipt, and holders get a window to veto it with their tokens.</p>
+      <div class="hero-cta"><a class="btn solid" href="/launch/">Launch with Earn Out</a><a class="btn" href="/board/">See every market</a></div>
+    </div>
+    <div class="sim-tag" aria-live="polite"><div><i style="background:#b57b14"></i>held <i style="background:#2343a6;margin-left:8px"></i>team <i style="background:#c0392b;margin-left:8px"></i>vetoed</div><div style="margin-top:6px">Simulation of the contract's rules: <span id="h-status">…</span></div></div>
+  </section>
+
+  <section class="story" id="story" aria-label="How Earn Out works">
+    <div class="story-pin">
+      <canvas id="story-world" aria-label="The same escrow, driven by scrolling through the five states of an Earn Out"></canvas>
+      <article class="chapter"><span class="label">today</span><h3>Fees go straight to a wallet</h3><p>A v4.fun launch pays up to 5% of every trade to one fee receiver, set at launch and fixed forever. Every market so far points it at a plain wallet, so the fees are spendable the moment they land.</p><div class="fig" id="c-today">…</div></article>
+      <article class="chapter"><span class="label">launch</span><h3>Make Earn Out the fee receiver</h3><p>Deploy an Earn Out from the factory, then pass its address as the fee receiver when you launch. Because v4.fun never lets the receiver change, the promise is locked in on day one.</p><div class="fig">fee receiver = EarnOut · splitter.creator() checked on bind</div></article>
+      <article class="chapter"><span class="label">ship</span><h3>Post a ship receipt</h3><p>The team names what shipped: a tag, a commit hash and a link. Every fee collected so far is reserved to that receipt and a three-day veto window opens. When it closes, anyone can settle and the team is paid.</p><div class="fig">ship("v0.2.0", commit, url) · window 3 days</div></article>
+      <article class="chapter"><span class="label">veto</span><h3>Holders can sink it</h3><p>If the receipt is empty, holders lock tokens against it. Once 1% of supply objects, the receipt sinks and its fees go back into escrow for the next one. The tokens are returned after the window.</p><div class="fig">veto(id, tokens) · threshold 1% of supply</div></article>
+      <article class="chapter"><span class="label">silence</span><h3>Silence pays the holders</h3><p>No receipt for 120 days and anyone can wind the escrow down. Holders register their tokens for 14 days and claim the escrow pro rata. A team that walks away leaves its fees to the people who bought in.</p><div class="fig">windDown() · register(tokens) · claim()</div></article>
+      <div class="progress-col" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <span class="label" data-reveal>who it is for</span>
+      <h2 data-strike>For teams who mean to keep building.</h2>
+      <p data-reveal style="max-width:640px;margin-top:18px">On a launchpad, a team that plans to ship for a year looks exactly like one that will claim the fees and leave. Earn Out lets the first kind prove it: their fee income arrives only as fast as their releases, and their holders hold the off switch.</p>
+      <div class="cols" data-reveal>
+        <div><div class="big" id="p-fork">0.3897</div><p>ETH of real v4.fun creator fees, from a launch and live trades on a Robinhood Chain fork, flowed into an Earn Out and out to the team.</p></div>
+        <div><div class="big">14</div><p>tests: twelve unit tests on the escrow rules (veto threshold, settle order, wind-down split, re-entrancy, fuzzed accounting) and two against the real v4.fun contracts.</p></div>
+        <div><div class="big" id="p-tx">6</div><p>transactions on Robinhood Chain testnet: a receipt released, a receipt vetoed and the holder's tokens returned. Every one is linked on the vault page.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:20px">
+    <div class="wrap">
+      <span class="label" data-reveal>what the contract guarantees</span>
+      <h2 data-strike>Rules the code enforces.</h2>
+      <ul class="audit" id="audit">
+        <li>The team can never withdraw fees directly. ETH leaves only through settle, or through claim after a wind-down.</li>
+        <li>A receipt reserves only fees that no earlier receipt has claimed, so one release can't be paid twice.</li>
+        <li>The window can't be skipped: settle reverts while a veto window is open, and each receipt settles exactly once.</li>
+        <li>Veto weight is real tokens moved into the escrow, so one wallet can't vote twice with the same balance.</li>
+        <li>Wind-down waits for open receipts, then splits the pot by registered tokens. Registration closes before the first claim, so no one is diluted after being paid.</li>
+        <li>Binding checks splitter.creator() is the escrow itself, so a team can't point the receipt at someone else's fees.</li>
+      </ul>
+      <div class="hero-cta" style="margin-left:0;margin-top:34px"><a class="btn solid" href="/vault/">Open the testnet vault</a><a class="btn" href="https://github.com/SudeepGowda55/earnout" target="_blank" rel="noreferrer">Read the contract</a></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="/src/home.js"></script>
+</body>
+</html>
