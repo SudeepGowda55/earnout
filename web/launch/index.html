@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch with Earn Out · Earn Out</title>
+<meta name="description" content="How to launch a token on v4.fun with Earn Out as the fee receiver: deploy from the factory, launch, bind the market, then ship receipts that holders can veto.">
+<link rel="canonical" href="https://earnout.vercel.app/launch/">
+<meta property="og:title" content="Launch with Earn Out · Earn Out">
+<meta property="og:description" content="How to launch a token on v4.fun with Earn Out as the fee receiver: deploy from the factory, launch, bind the market, then ship receipts that holders can veto.">
+<meta property="og:image" content="https://earnout.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:url" content="https://earnout.vercel.app/launch/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://earnout.vercel.app/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Victor+Mono:wght@400;600&family=Work+Sans:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+</head>
+<body>
+<main>
+  <section class="block" style="padding-top:60px">
+    <div class="wrap">
+      <span class="label">for teams launching on v4.fun</span>
+      <h1 data-strike style="font-size:clamp(40px,6vw,84px)">Launch with your fees on the line.</h1>
+      <p style="max-width:700px;margin-top:18px">Four calls, and only the second is on v4.fun. The fee receiver is fixed at launch, so Earn Out has to exist first. The factory is live on Robinhood Chain testnet. Mainnet deploys come next, after the testnet run is reviewed.</p>
+
+      <div class="sheet" style="margin-top:44px">
+        <h3>Set your terms</h3>
+        <p style="margin:8px 0 18px;font-size:15px">Drag the terms. The ledger below shows how your first quarter would read, and the command updates to match.</p>
+        <div class="terms" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px">
+          <label>Veto window <b id="o-window"></b><input type="range" id="window" min="1" max="14" value="3"></label>
+          <label>Silence before wind-down <b id="o-silence"></b><input type="range" id="silence" min="30" max="365" value="120" step="5"></label>
+          <label>Supply needed to veto <b id="o-veto"></b><input type="range" id="veto" min="10" max="1000" value="100" step="10"></label>
+          <label>Holders' claim period <b id="o-claim"></b><input type="range" id="claim" min="3" max="60" value="14"></label>
+        </div>
+        <svg id="timeline" viewBox="0 0 1000 150" style="width:100%;margin-top:22px" role="img" aria-label="Timeline of ship receipts, veto windows and the wind-down deadline"></svg>
+        <pre class="code" id="cmd"></pre>
+      </div>
+
+      <div class="steps">
+        <div class="step" data-reveal><h3>Deploy your Earn Out</h3><div><p>One call to the factory. You become the team, the only account that can post receipts. <code>create()</code> uses the defaults above; <code>createWith</code> takes your own terms.</p><pre class="code"><span class="c"># Robinhood Chain testnet factory</span>
+FACTORY=0x6697CCe114434e97b1d14074886CB854fdE0754E
+cast send $FACTORY "create()" --rpc-url https://rpc.testnet.chain.robinhood.com --private-key $KEY
+<span class="c"># the new escrow is the first topic of the Created event</span></pre></div></div>
+        <div class="step" data-reveal><h3>Launch on v4.fun</h3><div><p>Put the Earn Out address in the launch's fee receiver. v4.fun deploys the token, the locked pool and a fee splitter whose <code>creator()</code> is your escrow. The fork test in the repo does exactly this against the live factory.</p><pre class="code"><span class="c"># the launch struct's feeRecipient</span>
+feeRecipient = &lt;your Earn Out address&gt;</pre></div></div>
+        <div class="step" data-reveal><h3>Bind the market</h3><div><p>Point the escrow at the market's splitter and token. It checks that the splitter really pays it, so a team can't bind someone else's fees.</p><pre class="code"><span class="c"># v4.fun registry: marketByToken(token) gives the splitter</span>
+cast send $EARNOUT "bind(address,address)" $SPLITTER $TOKEN</pre></div></div>
+        <div class="step" data-reveal><h3>Ship, and get paid</h3><div><p>Each release, post a receipt: a tag, the commit and a link holders can check. Everything collected so far is reserved to it. After the window, anyone calls <code>settle</code> and the team is paid, unless holders vetoed it.</p><pre class="code">cast send $EARNOUT "ship(string,bytes32,string)" v1.0.0 0x$(git rev-parse HEAD)000000000000000000000000 https://github.com/you/app/releases/tag/v1.0.0
+cast send $EARNOUT "settle(uint256)" 0   <span class="c"># after the window, from anyone</span></pre></div></div>
+        <div class="step" data-reveal><h3>For holders</h3><div><p>Lock tokens against an empty receipt with <code>veto</code>, and take them back with <code>withdrawVeto</code> after it settles. If the team goes silent, call <code>windDown</code>, then <code>register</code> your tokens and <code>claim</code> your share when the claim period ends.</p><pre class="code">cast send $TOKEN "approve(address,uint256)" $EARNOUT $AMOUNT
+cast send $EARNOUT "veto(uint256,uint256)" $RECEIPT $AMOUNT</pre></div></div>
+      </div>
+      <div class="hero-cta" style="margin:40px 0 0"><a class="btn solid" href="/vault/">See it running on testnet</a><a class="btn" href="https://github.com/SudeepGowda55/earnout" target="_blank" rel="noreferrer">Contracts and tests</a></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="/src/launch.js"></script>
+</body>
+</html>
