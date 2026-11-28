@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every v4.fun market · Earn Out</title>
+<meta name="description" content="Every v4.fun market on Robinhood Chain, read live from the chain: how much creator fee each has earned and claimed, and the wallet that receives it.">
+<link rel="canonical" href="https://earnout.vercel.app/board/">
+<meta property="og:title" content="Every v4.fun market · Earn Out">
+<meta property="og:description" content="Every v4.fun market on Robinhood Chain, read live from the chain: how much creator fee each has earned and claimed, and the wallet that receives it.">
+<meta property="og:image" content="https://earnout.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:url" content="https://earnout.vercel.app/board/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://earnout.vercel.app/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Victor+Mono:wght@400;600&family=Work+Sans:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+</head>
+<body>
+<main>
+  <section class="block" style="padding-top:60px">
+    <div class="wrap">
+      <span class="label">live from Robinhood Chain mainnet</span>
+      <div class="board-top">
+        <h1 data-strike style="font-size:clamp(40px,6vw,84px)">Every v4.fun market, and who it pays.</h1>
+      </div>
+      <p style="max-width:700px;margin-top:18px">Each row is read from v4.fun's market registry and the market's fee splitter when this page loads. The fee receiver column is the address the creator fees go to. A contract there could hold them to account. A wallet can spend them as they arrive.</p>
+      <div class="cols" id="totals">
+        <div><div class="big" id="t-markets">…</div><p>markets launched on v4.fun</p></div>
+        <div><div class="big" id="t-earned">…</div><p>ETH of creator fees earned</p></div>
+        <div><div class="big" id="t-wallets">…</div><p>pay their fees to a wallet that answers to no one</p></div>
+      </div>
+      <div class="board-top" style="margin-top:56px">
+        <p class="label" id="readat">reading the registry…</p>
+        <div class="filter" role="group" aria-label="Sort markets">
+          <button aria-pressed="true" data-sort="accrued">most earned</button>
+          <button aria-pressed="false" data-sort="createdAt">newest</button>
+        </div>
+      </div>
+      <div class="table-scroll" data-lenis-prevent>
+        <table class="ledger-table" id="board">
+          <thead><tr><th>Token</th><th>Launched</th><th style="width:30%">Creator fees earned (ETH)</th><th class="num">Claimed</th><th>Fee receiver</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hero-cta" style="margin:28px 0 0"><button class="btn" id="more">Show more</button></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="/src/board.js"></script>
+</body>
+</html>
