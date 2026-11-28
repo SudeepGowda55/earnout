@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testnet vault · Earn Out</title>
+<meta name="description" content="A live Earn Out escrow on Robinhood Chain testnet: fees held, ship receipts released and vetoed, every transaction linked, and buttons to pay a fee, settle or veto.">
+<link rel="canonical" href="https://earnout.vercel.app/vault/">
+<meta property="og:title" content="Testnet vault · Earn Out">
+<meta property="og:description" content="A live Earn Out escrow on Robinhood Chain testnet: fees held, ship receipts released and vetoed, every transaction linked, and buttons to pay a fee, settle or veto.">
+<meta property="og:image" content="https://earnout.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:url" content="https://earnout.vercel.app/vault/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://earnout.vercel.app/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Victor+Mono:wght@400;600&family=Work+Sans:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+</head>
+<body>
+<main>
+  <section class="block" style="padding-top:60px">
+    <div class="wrap">
+      <span class="label">live on Robinhood Chain testnet</span>
+      <h1 data-strike style="font-size:clamp(40px,6vw,84px)">One escrow, running in public.</h1>
+      <p style="max-width:720px;margin-top:18px">This Earn Out runs the real contract with demo timings: a 10-minute veto window instead of three days. v4.fun runs only on mainnet, so here a stand-in market books the creator fees. The mainnet fork test runs the same contract against the real v4.fun pool. Everything below is read from the chain when the page loads.</p>
+      <p class="label" id="readat" style="margin-top:20px">reading the escrow…</p>
+
+      <div class="vault-grid">
+        <div>
+          <h3>Where every fee went</h3>
+          <div class="meter" id="meter" style="margin-top:16px" data-box><div style="background:var(--team)"></div><div style="background:var(--held)"></div><div style="background:var(--held-soft)"></div></div>
+          <div class="legend" id="legend"></div>
+          <table class="ledger-table" style="margin-top:26px" id="facts"><tbody></tbody></table>
+        </div>
+        <div class="sheet">
+          <h3>Try it with a wallet</h3>
+          <p style="margin:10px 0 16px;font-size:15px">Any wallet on Robinhood Chain testnet can pay a fee into the market, pull it into escrow or settle a receipt whose window has closed. Vetoing needs EARNDEMO tokens. Test ETH comes from the <a href="https://faucet.testnet.chain.robinhood.com/" target="_blank" rel="noreferrer">Robinhood Chain faucet</a>.</p>
+          <div class="actions">
+            <div class="row"><button class="btn solid" id="connect">Connect wallet</button><span class="mono" id="who"></span></div>
+            <div class="row"><input id="fee" value="0.0001" inputmode="decimal" aria-label="Test fee in ETH"><button class="btn" data-act="trade" disabled>Pay a test fee</button></div>
+            <div class="row"><button class="btn" data-act="pull" disabled>Pull fees into escrow</button><button class="btn" data-act="settle" disabled>Settle closed receipts</button></div>
+            <div class="row"><input id="veto-amt" value="10000000" inputmode="numeric" aria-label="EARNDEMO tokens to lock"><button class="btn" data-act="veto" disabled>Veto the open receipt</button></div>
+          </div>
+          <div class="log" id="log" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <h2 data-strike style="margin-top:90px">Ship receipts</h2>
+      <div class="receipts" id="receipts"></div>
+
+      <h2 data-strike style="margin-top:90px">Every transaction</h2>
+      <div class="table-scroll" data-lenis-prevent>
+        <table class="ledger-table" id="events" style="margin-top:24px"><thead><tr><th>Block</th><th>Event</th><th>Detail</th><th>Transaction</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module" src="/src/vault.js"></script>
+</body>
+</html>
