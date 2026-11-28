@@ -1,0 +1,12 @@
+{
+  "name": "earnout",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "scan": "node scanner/scan.mjs",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "viem": "2.58.8"
+  }
+}
