@@ -1,0 +1,9 @@
+out/
+cache/
+broadcast/*/31337/
+.env
+.cache/
+node_modules/
+web/node_modules/
+web/dist/
+.vercel
