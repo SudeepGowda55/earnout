@@ -1,6 +1,6 @@
 // Reads v4.fun markets on Robinhood Chain and Earn Out escrows. Shared by the scanner CLI, the
 // HTTP API and the demo script, so all three report the same numbers.
-import { createPublicClient, http, formatEther, parseAbi, getAddress } from 'viem';
+import { createPublicClient, http, formatEther, parseAbi, getAddress, parseEventLogs } from 'viem';
 
 export const robinhood = {
   id: 4663,
@@ -138,7 +138,8 @@ export async function readEarnOut(address, c = client(robinhoodTestnet)) {
   // Every escrow event since the demo deploy, plus the stand-in market's fee-paying trades.
   const fromBlock = address.toLowerCase() === TESTNET.earnOut.toLowerCase() ? TESTNET.fromBlock : 'earliest';
   const [ev, trades] = await Promise.all([
-    c.getContractEvents({ address, abi: earnOutAbi, fromBlock }),
+    // plain getLogs + local decoding: the testnet RPC rejects a filter with many topic alternatives
+    c.getLogs({ address, fromBlock }).then((logs) => parseEventLogs({ abi: earnOutAbi, logs })),
     c.getContractEvents({ address: splitter, abi: standInAbi, eventName: 'Trade', fromBlock }).catch(() => []),
   ]);
   const events = [...ev, ...trades]
