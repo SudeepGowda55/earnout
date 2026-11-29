@@ -2,11 +2,11 @@
 
 **Creator fees, paid when the team ships.** Earn Out is an escrow you set as the fee receiver when you launch a token on [v4.fun](https://v4.fun). It holds every creator fee until the team posts a ship receipt, gives holders a window to veto that receipt with their tokens, and hands the escrow to holders if the team goes silent.
 
-Live site: https://earnout.vercel.app · Testnet escrow: [0xCEd2…A719](https://explorer.testnet.chain.robinhood.com/address/0xCEd2470aD496C41017EEB425E370b7e0fFCEA719)
+Live site: https://earnout-zeta.vercel.app · Testnet escrow: [0xCEd2…A719](https://explorer.testnet.chain.robinhood.com/address/0xCEd2470aD496C41017EEB425E370b7e0fFCEA719)
 
 ## The problem, measured
 
-A v4.fun launch pays up to 5% of every trade to one fee receiver. It is set at launch and can never be changed. We read every market in v4.fun's registry on Robinhood Chain mainnet (`npm run scan`, or the live [board](https://earnout.vercel.app/board/)):
+A v4.fun launch pays up to 5% of every trade to one fee receiver. It is set at launch and can never be changed. We read every market in v4.fun's registry on Robinhood Chain mainnet (`npm run scan`, or the live [board](https://earnout-zeta.vercel.app/board/)):
 
 | | |
 |---|---|
@@ -39,7 +39,7 @@ The team can never withdraw fees directly: ETH leaves only through `settle` or, 
 
 - **Real v4.fun, mainnet fork** (`test/Fork.t.sol`): launches a token through the live v4.fun factory with Earn Out as fee receiver, trades through the real Uniswap v4 pool and hook, and shows 0.3897 ETH of real creator fees flowing into escrow and out on a passing receipt; a second test shows holders vetoing.
 - **Unit tests** (`test/EarnOut.t.sol`): 12 tests covering binding, ship rules, veto threshold, settle order, wind-down split, re-entrancy and fuzzed accounting. `forge test`: 14 passed.
-- **Robinhood Chain testnet**: one receipt released, one vetoed, tokens returned. Every transaction is listed in [docs/testnet-run.md](docs/testnet-run.md) and on the [vault page](https://earnout.vercel.app/vault/), which reads the escrow live and lets any wallet pay a test fee, pull or settle.
+- **Robinhood Chain testnet**: one receipt released, one vetoed, tokens returned. Every transaction is listed in [docs/testnet-run.md](docs/testnet-run.md) and on the [vault page](https://earnout-zeta.vercel.app/vault/), which reads the escrow live and lets any wallet pay a test fee, pull or settle.
 
 | Testnet (chain 46630) | Address |
 |---|---|
